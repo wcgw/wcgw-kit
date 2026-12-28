@@ -131,8 +131,8 @@ to night) and leave the background to the terminal.
 
 - One registry: the kit's chrome icons (unread/bell, lock, picture, link, folds, error, warning, spinner) and the apps'
   (`GhdPullRequest`, `MuttrsJunk`, …). Each is a pair `(nerd, plain)`.
-- `:set icons=auto|nerd|plain`, default `auto`: nerd in Ghostty, kitty and WezTerm, which ship the symbols
-  (`muttrs-gfx/src/lib.rs:46`), plain elsewhere.
+- `:set icons=auto|nerd|plain`, default `auto`: nerd in Ghostty, Rex, kitty and WezTerm, which ship the
+  symbols (`muttrs-gfx/src/lib.rs:46`), plain elsewhere.
 - A fixed width per icon, the same in both modes: the glyph and a space it can spill into. Plain fallbacks are
   single-width (`●`, `★`, `↩`, `⚑`) or blank, padded alike, so `:set icons` never shifts a column.
 - Icons take their colours from highlight groups.
@@ -436,6 +436,9 @@ Calls made while building, and why; each can be revisited.
 - **No `a=q` query** (D15 asked for one): it tells whether the kitty protocol is there, not whether Unicode
   placeholders are (WezTerm and Konsole have the protocol without them), and its answer would race the first keys
   typed. Detection is by environment only; `:set graphics=` overrides it.
+- **Rex counts as Ghostty**, whose engine it embeds: probed in Rex 1.0.1, it takes placeholders (`U=1`), frames
+  (`a=f`) and temporary files (`t=t`), and it ships the Nerd Font symbols. Its version is its own, so the 1.4 floor
+  doesn't apply to it.
 - **Animations go in band**, as PNG frames, even to a local terminal: devnull verified them in Ghostty 1.4.0 that
   way; frames through `/dev/shm` are untried. Still pictures use `/dev/shm` when local (slackers' way, unverified
   in 1.4 by this work). A terminal that doesn't animate (Ghostty before 1.4) gets the first frame only, rather than

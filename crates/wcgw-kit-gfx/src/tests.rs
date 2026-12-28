@@ -247,6 +247,28 @@ fn ghostty_runs_animations_from_1_4_and_kitty_always() {
 }
 
 #[test]
+fn rex_can_do_what_ghostty_can() {
+    // Rex numbers its own versions: 1.0 isn't Ghostty before 1.4.
+    let rex = detect(&[
+        ("TERM", "xterm-256color"),
+        ("TERM_PROGRAM", "rex"),
+        ("TERM_PROGRAM_VERSION", "1.0.1"),
+    ]);
+    assert_eq!(rex.graphics, Graphics::Kitty);
+    assert!(rex.animates && rex.truecolor && rex.nerd_font_symbols);
+
+    assert_eq!(
+        detect(&[("TERM", "xterm-rex")]).graphics,
+        Graphics::Kitty,
+        "its own terminfo entry, as over SSH"
+    );
+    assert_eq!(
+        detect(&[("TERM_PROGRAM", "rex"), ("TMUX", "x")]).graphics,
+        Graphics::HalfBlocks
+    );
+}
+
+#[test]
 fn a_terminal_reached_over_ssh_is_not_local() {
     assert!(detect(&[]).local);
     for ssh in ["SSH_CONNECTION", "SSH_TTY", "SSH_CLIENT"] {

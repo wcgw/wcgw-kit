@@ -123,14 +123,14 @@ impl Graphics {
 pub struct Terminal {
     /// How pictures are best drawn there.
     pub graphics: Graphics,
-    /// Whether it runs animations sent with the kitty protocol itself: kitty, and Ghostty from 1.4 (slackers'
+    /// Whether it runs animations sent with the kitty protocol itself: kitty, Rex, and Ghostty from 1.4 (slackers'
     /// ADR 0002). Elsewhere a picture sent so stays on its first frame.
     pub animates: bool,
     /// Whether it runs on this machine, so it can read files the kit writes: not over SSH.
     pub local: bool,
     /// Whether it draws in true colour, rather than with its sixteen colours (D8).
     pub truecolor: bool,
-    /// Whether it draws Nerd Font icons without the user installing a Nerd Font: Ghostty, kitty and WezTerm ship
+    /// Whether it draws Nerd Font icons without the user installing a Nerd Font: Ghostty, Rex, kitty and WezTerm ship
     /// the symbols (muttrs' finding, D9).
     pub nerd_font_symbols: bool,
 }
@@ -154,11 +154,13 @@ impl Terminal {
                 .any(|value| value.to_lowercase().contains(name))
         };
         let kitty = set("KITTY_WINDOW_ID") || named("kitty");
-        let ghostty = set("GHOSTTY_RESOURCES_DIR") || named("ghostty");
+        // Rex draws with Ghostty's engine, animations included, but numbers its own versions.
+        let rex = named("rex");
+        let ghostty = rex || set("GHOSTTY_RESOURCES_DIR") || named("ghostty");
         let wezterm = named("wezterm");
         let multiplexed = set("TMUX") || set("ZELLIJ") || set("STY");
         let ghostty_animates = var("TERM_PROGRAM_VERSION")
-            .filter(|_| named("ghostty"))
+            .filter(|_| named("ghostty") && !rex)
             .and_then(|version| {
                 let mut parts = version.split(['.', '-']).map(str::parse::<u32>);
                 Some((parts.next()?.ok()?, parts.next()?.ok()?))
